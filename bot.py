@@ -26,6 +26,15 @@ async def main() -> None:
     # Порядок важен: меню первым (работает из любого шага), AI-чат последним (ловит всё остальное).
     dp.include_routers(menu.router, admin.router, booking.router, feedback.router, chat.router)
 
+    # Защита от чужого токена: проверяем, что это именно наш бот, ДО любых изменений его настроек.
+    me = await bot.get_me()
+    if config.EXPECTED_BOT_USERNAME and me.username.lower() != config.EXPECTED_BOT_USERNAME.lower():
+        await bot.session.close()
+        raise SystemExit(
+            f"Токен принадлежит @{me.username}, а ожидается @{config.EXPECTED_BOT_USERNAME}. "
+            "Бот не запущен и ничего не менял — проверьте BOT_TOKEN."
+        )
+
     await bot.set_my_commands([
         BotCommand(command="start", description="Главное меню"),
         BotCommand(command="book", description="Записаться"),
@@ -46,7 +55,6 @@ async def main() -> None:
         logging.getLogger("bot").warning("Не удалось обновить описание бота: %s", e)
     await bot.delete_webhook(drop_pending_updates=True)
 
-    me = await bot.get_me()
     ai_list = [n for n, k in (("Gemini", config.GEMINI_API_KEY), ("Groq", config.GROQ_API_KEY)) if k] or ["нет — работает по FAQ"]
     log.info("Бот @%s запущен. AI: %s. Админы: %s. Google Sheets: %s",
              me.username, ", ".join(ai_list), config.ADMIN_IDS or "не заданы", "да" if sheets.enabled() else "нет")

@@ -8,6 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+# Юзернейм нашего бота: если токен окажется от другого бота, запуск остановится, ничего не меняя.
+EXPECTED_BOT_USERNAME = os.getenv("EXPECTED_BOT_USERNAME", "brass_barber_demo_bot").strip().lstrip("@")
 
 # Telegram ID администраторов через запятую. Узнать свой ID: команда /myid в боте.
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x.isdigit()]
