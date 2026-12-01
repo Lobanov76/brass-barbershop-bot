@@ -1,0 +1,15 @@
+# секреты и данные клиентов — никогда не выкладываем
+.env
+credentials.json
+*.db
+*.db-journal
+
+# служебное
+__pycache__/
+.venv/
+*.log
+*.log.out
+assets/file_ids.json
+
+# отбракованные варианты картинок
+assets/src/rejected_*
